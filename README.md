@@ -16,22 +16,30 @@ A SparkFun Thing Plus ESP32-C5 reads two Qwiic MOS gas sensors held in the heads
 
 ## How it works
 
-During bulk, yeast make mostly ethanol at first. Later the bacteria's acids and esters catch up. The detector tracks the **ratio of the VOC reading to the ethanol reading**. The ratio falls, reaches a low point (the "turn"), then climbs. How far it has climbed above that low tells you roughly how much the dough has risen. It doesn't depend on time, so a warm kitchen or a lively starter just gets there sooner.
+During bulk, yeast make carbon dioxide and ethanol, and the bacteria in the starter add acids and other volatile compounds. Both sensors read higher as these build up in the container.
+
+The detector never uses time, only how much the gas has grown:
+
+1. **Baseline.** When the sensors go over the dough, it waits 30 minutes for the container to fill, then records the dough's starting level. Everything after that is a percentage of this baseline, so the room, the day and the sensor calibration cancel out.
+2. **Bake type.** 2½ hours in, it compares how fast VOC is growing against ethanol. If VOC is pulling ahead (bacteria-led, typical of a cold bake), it estimates rise from ethanol alone. Otherwise (yeast-led, warm) it uses both sensors.
+3. **Rise estimate.** A small calibration table from past bakes converts gas growth into estimated rise %. Each level has to hold for 5 minutes before it alerts.
 
 | Notification | Meaning |
 |---|---|
+| Warming up / Recording started | The board is on and the heaters are ready |
+| Ready for the dough | Room-air readings are steady: put the sensors on now |
 | Tracking started | The sensors are over the dough |
-| Past the turn | The ratio has bottomed out and is climbing |
-| **Time to shape** | Estimated rise reached the target (75% by default) |
+| Bake type: warm / cold | Which estimate it's using (2½ hours in) |
+| 25% rise, 50% rise | Progress |
+| **Time to shape** | Estimated rise reached 75% |
 | Overproof warning | Estimated rise reached 100% |
 
-The rise estimate comes from calibration points recorded on past bakes. Each bake you log and replay makes it more accurate.
-
+The calibration is tied to your container and recipe. Log a bake, run `replay_log.py` on the log, and add a point to the table. Each bake makes it more accurate.
 ## Files
 
 | File | What it does |
 |---|---|
-| `main.py` | Main loop: warms up the sensors, calibrates clean-air baselines, averages readings, logs to `/log.csv`, uploads to Google Sheets, and sends notifications |
+| `main.py` | Main loop: warms up the sensors, calibrates on first boot, averages readings, logs to `/log.csv`, uploads to Google Sheets, and sends notifications |
 | `ferment.py` | The fermentation detector. Plain Python, so it also runs on a PC |
 | `qwiic_gmx02b.py` | MicroPython driver for the SparkFun Qwiic GM-x02B gas sensor family |
 | `config_example.py` | All settings: Wi-Fi, Sheets URL, ntfy topic, detector thresholds and calibration. Copy it to `config.py` |
@@ -46,7 +54,7 @@ The rise estimate comes from calibration points recorded on past bakes. Each bak
 3. Copy `config_example.py` to `config.py` and fill in your settings.
 4. Copy the files to the board and reset:
    `mpremote cp qwiic_gmx02b.py ferment.py config.py main.py :` then `mpremote reset`
-5. On first boot, leave the sensors in **clean room air** until the LED blinks green 3 times (baseline calibration). Then place them over your dough.
+5. On first boot, leave the sensors in **clean room air** until the LED blinks green 3 times (baseline calibration). After that, power on in open air at every bake, wait for the **Ready for the dough** notification, then place the sensors over the dough right away.
 
 See [SETUP.md](SETUP.md) for full setup, calibration and detector details.
 
@@ -55,6 +63,8 @@ See [SETUP.md](SETUP.md) for full setup, calibration and detector details.
 - These are heated MOS sensors. New sensors need 24–48 hours of powered burn-in, and a few minutes of warm-up at every power-on.
 - Readings are relative, not ppm.
 - Use the same container every bake. The rise calibration is tied to it.
+- Put the sensors on as soon as the dough goes in the container. The baseline is taken from the start of bulk.
+- ntfy.sh topics are public. Anyone who knows the name can read them, so use a long random topic.
 
 ## License
 This project is _**open source**_! 
