@@ -56,8 +56,6 @@ The calibration is tied to your container and recipe. Log a bake, run `replay_lo
 
 ## Quick start: MicroPython
 
-These steps use [Thonny](https://thonny.org); PyCharm with the MicroPython Tools plugin works the same way.
-
 1. Connect, configure the interpreter to your board, and pick its port.
 3. Download the `qwiic_i2c` folder from [sparkfun/qwiic_i2c_py](https://github.com/sparkfun/qwiic_i2c_py) and upload the whole folder to the board.
 4. Set up the Google Sheet (below) and, optionally, an ntfy topic on your phone.
