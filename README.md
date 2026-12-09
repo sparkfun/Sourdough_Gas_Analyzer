@@ -62,7 +62,7 @@ These steps use [Thonny](https://thonny.org); PyCharm with the MicroPython Tools
 3. Download the `qwiic_i2c` folder from [sparkfun/qwiic_i2c_py](https://github.com/sparkfun/qwiic_i2c_py) and upload the whole folder to the board.
 4. Set up the Google Sheet (below) and, optionally, an ntfy topic on your phone.
 5. Copy `config_example.py` to `config.py` and fill in your settings.
-6. Upload `main.py`, `ferment.py`, `qwiic_gmx02b.py` and `config.py` to the board: in Thonny's **Files** pane, select them, right-click and choose **Upload to /**.
+6. Upload `main.py`, `ferment.py`, `qwiic_gmx02b.py` and `config.py` to the board.
 7. Press the board's **RESET** button. `main.py` starts by itself at every power-up, and its messages show in Thonny's Shell.
 8. On the first-ever start-up, leave the sensors in **clean room air** until the LED blinks green 3 times. That saves the clean-air baseline.
 
